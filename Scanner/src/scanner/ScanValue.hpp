@@ -1,5 +1,7 @@
 #pragma once
 
+#include <tuple>
+
 #include "../defines.h"
 
 namespace core
@@ -92,14 +94,14 @@ namespace core
         }
         case ValueType::Int32:
         {
-            int32_t v = static_cast<int32_t>(std::get<int64_t>(payload));
+            int32_t v = static_cast<int32_t>(std::get<int64_t>(m_payload));
             out.resize(sizeof(v));
             std::memcpy(out.data(), &v, sizeof(v));
             break;
         }
         case ValueType::Int64:
         {
-            int64_t v = std::get<int64_t>(payload);
+            int64_t v = std::get<int64_t>(m_payload);
             out.resize(sizeof(v));
             std::memcpy(out.data(), &v, sizeof(v));
             break;

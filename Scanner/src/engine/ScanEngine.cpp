@@ -34,7 +34,7 @@ namespace core
     ScanSession ScanEngine::startFirstScan(const ScanValue& target) 
     {
         ScanSession session;
-        session.type = target.type;
+        session.type = target.m_type;
         if (!m_memory) return session;
 
         resetCancel();
@@ -56,7 +56,7 @@ namespace core
     ScanSession ScanEngine::refine(const ScanSession& prev, ScanCompare compare, const ScanValue& target)
     {
         ScanSession session;
-        session.type = target.type;
+        session.type = target.m_type;
         session.lastCompare = compare;
         if (!m_memory || prev.results.empty()) return session;
 

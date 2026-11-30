@@ -50,8 +50,8 @@ namespace core
             }
 
             int64_t c = 0, p = 0;
-            std::memcpy(&c, current.data(), std::min(current.size(), sizeof(c)));
-            std::memcpy(&p, previous.data(), std::min(previous.size(), sizeof(p)));
+            std::memcpy(&c, current.data(), (std::min)(current.size(), sizeof(c)));
+            std::memcpy(&p, previous.data(), (std::min)(previous.size(), sizeof(p)));
             switch (cmp) 
             {
             case ScanCompare::Changed:   return c != p;
@@ -72,10 +72,10 @@ namespace core
     {
         std::vector<ScanResult> results;
 
-        const size_t sz = valueTypeSize(target.type);
+        const size_t sz = valueTypeSize(target.m_type);
         if (sz == 0) return results;
 
-        const bool hasTarget = !std::holds_alternative<std::monostate>(target.payload);
+        const bool hasTarget = !std::holds_alternative<std::monostate>(target.m_payload);
         const std::vector<uint8_t> targetBytes = hasTarget ? target.toBytes()
             : std::vector<uint8_t>{};
 
@@ -95,7 +95,7 @@ namespace core
             {
                 if (cancelFlag.load(std::memory_order_relaxed)) break;
 
-                const size_t toRead = std::min(kChunkSize, region.size - offset);
+                const size_t toRead = (std::min)(kChunkSize, region.size - offset);
                 if (!mem.read(region.base + offset, buf.data(), toRead)) 
                 {
                     doneBytes += toRead;
@@ -131,7 +131,7 @@ namespace core
         std::vector<ScanResult> results;
         results.reserve(previous.size() / 2 + 1);
 
-        const size_t sz = valueTypeSize(target.type);
+        const size_t sz = valueTypeSize(target.m_type);
         if (sz == 0) return results;
 
         const size_t total = previous.size();
@@ -142,19 +142,19 @@ namespace core
             if (cancelFlag.load(std::memory_order_relaxed)) break;
             ++done;
 
-            if (!mem.read(r.address, cur.data(), sz)) 
+            if (!mem.read(r.m_address, cur.data(), sz)) 
             {
                 if ((done & 0x3FF) == 0)
                     reportProgress(done, total, results.size());
                 continue;
             }
 
-            if (fuzzyCompare(cur, r.previousValue, target.type, compare)) 
+            if (fuzzyCompare(cur, r.m_previousValue, target.m_type, compare)) 
             {
                 ScanResult nr;
-                nr.address = r.address;
-                nr.previousValue = cur;
-                nr.readable = true;
+                nr.m_address = r.m_address;
+                nr.m_previousValue = cur;
+                nr.m_readable = true;
                 results.push_back(std::move(nr));
             }
 

@@ -141,4 +141,11 @@ namespace core
 
 		return regions;
 	}
+
+#ifdef _WIN32
+	std::unique_ptr<IProcessMemory> IProcessMemory::create()
+	{
+		return std::make_unique<ProcessMemoryWindows>();
+	}
+#endif
 }

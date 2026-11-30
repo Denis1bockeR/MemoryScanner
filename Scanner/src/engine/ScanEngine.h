@@ -9,18 +9,15 @@
 #include "../scanner/ScanResult.hpp"
 #include "../scanner/IScanner.h"
 #include "../session/ScanSession.h"
-#include "../regions/MemoryRegion.h"
+#include "../platform/IProcessMemory.h"
 
 namespace core 
 {
-
-    class IProcessMemory;
-
     class ScanEngine 
     {
     public:
-        ScanEngine();
-        ~ScanEngine();
+        ScanEngine() = default;
+        ~ScanEngine() = default;
 
         void setMemory(IProcessMemory* mem) { m_memory = mem; }
         IProcessMemory* memory() const { return m_memory; }

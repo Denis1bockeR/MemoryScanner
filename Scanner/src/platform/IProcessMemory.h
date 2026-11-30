@@ -1,6 +1,8 @@
 #pragma once
 
 #include <vector>
+#include <memory>
+
 #include "../defines.h"
 
 namespace core
@@ -21,5 +23,7 @@ namespace core
         virtual std::vector<MemoryRegion> queryRegions() = 0;
         virtual size_t pointerSize() const = 0;  // 4 or 8
         virtual bool isTarget64bit() const = 0;
+
+        static std::unique_ptr<IProcessMemory> create();
     };
 }   

@@ -1,11 +1,10 @@
 #include <algorithm>
 
 #include "ScanFacade.h"
-#include "../platform/ProcessEnumerator.h"
-#include "../platform/ProcessMemory.h"
+#include "../platform/IProcessMemory.h"
 
-namespace core {
-
+namespace core 
+{
     ScanFacade::ScanFacade()
         : m_enumerator(IProcessEnumerator::create())
         , m_memory(IProcessMemory::create())

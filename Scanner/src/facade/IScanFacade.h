@@ -7,11 +7,10 @@
 #include "../defines.h"
 #include "../session/ScanSession.h"
 #include "../platform/IProcessMemory.h"
-#include "../platform/ProcessInfo.h"
 
-namespace core 
+namespace core
 {
-    class IScanFacade 
+    class IScanFacade
     {
     public:
         virtual ~IScanFacade() = default;
@@ -30,3 +29,4 @@ namespace core
         using ProgressCallback = std::function<void(int percent, size_t found)>;
         virtual void setProgressCallback(ProgressCallback cb) = 0;
     };
+}

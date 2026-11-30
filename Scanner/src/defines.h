@@ -3,7 +3,8 @@
 #include <cstdint>
 #include <string>
 #include <variant>  
-#include <vector>
+#include <vector>   
+#include <algorithm>
 
 #include <Windows.h>
 
@@ -20,7 +21,17 @@ namespace core
         pid_t parentPid = 0;
         std::string name;
         std::string path;
-        bool is64bit = false;   
+        bool is64bit = false; 
+        uint64_t startTime = 0;
+
+        bool matchesFilter(const std::string& lowerQuery) const 
+        {
+            if (lowerQuery.empty()) return true;
+            std::string n = name;
+            std::transform(n.begin(), n.end(), n.begin(),
+                [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+            return n.find(lowerQuery) != std::string::npos;
+        }
     };
 
     struct MemoryRegion
@@ -33,6 +44,34 @@ namespace core
         bool      readable = false;
         bool      writable = false;
         bool      executable = false;
+
+        MemoryRegion() = default;
+        MemoryRegion(uintptr_t b, size_t s)
+            : base(b), size(s) {}
+
+        bool empty() const { return size == 0; }
+        uintptr_t end() const { return base + size; }
+
+        bool contains(uintptr_t addr) const {
+            return addr >= base && addr < end();
+        }
+
+        bool intersects(uintptr_t addr, size_t len) const 
+        {
+            if (len == 0) return false;
+            return addr < end() && base < addr + len;
+        }
+
+        bool intersects(const MemoryRegion& other) const 
+        {
+            return intersects(other.base, other.size);
+        }
+
+
+        bool isScannable() const 
+        {
+            return readable && !empty() && size <= (1ull << 30); // <= 1 GiB
+        }
     };
 
     enum class ValueType 
