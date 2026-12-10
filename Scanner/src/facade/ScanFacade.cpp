@@ -30,6 +30,7 @@ namespace core
 
     void ScanFacade::detach() 
     {
+        m_session.clear();
         m_engine.setMemory(nullptr);
         m_memory->detach();
         m_attachedPid = 0;
@@ -43,14 +44,14 @@ namespace core
     ScanSession ScanFacade::startFirstScan(ValueType type, const ScanValue& value) 
     {
         m_engine.setMode(ScanEngine::Mode::Exact);
-        return m_engine.startFirstScan(value);
+        m_session = m_engine.startFirstScan(value);
+        return m_session;
     }
 
     ScanSession ScanFacade::refineScan(ScanCompare compare, const ScanValue& value) 
     {
-        static ScanSession s_prev;
-        s_prev = m_engine.refine(s_prev, compare, value);
-        return s_prev;
+        m_session = m_engine.refine(m_session, compare, value);
+        return m_session;
     }
 
     void ScanFacade::cancelScan() 

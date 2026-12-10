@@ -15,13 +15,27 @@
 #include <QStatusBar>
 #include <QProgressBar>
 
+#include <memory>
+
+#include "facade/ScanFacade.h"
+#include "session/ScanSession.h"
+#include "scanner/ScanValue.hpp"
+#include "defines.h"
+
 class MainWindow : public QMainWindow
 {
     Q_OBJECT
 
 public:
     MainWindow(QWidget* parent = nullptr);
-    ~MainWindow();
+    ~MainWindow() override;
+
+private slots:
+    void onAttachClicked();
+    void onFirstScanClicked();
+    void onNextScanClicked();
+    void onChangeClicked();
+    void onDeleteClicked();
 
 private:
     void setupUi();
@@ -32,22 +46,42 @@ private:
     QWidget* createResultsGroup();
     QWidget* createFooterGroup();
 
-    QTableWidget* m_resultsTable;
+    void setProcess();
+    void refreshProcessList();
+    void refreshResultsTable();
+    void clearResults();
+    void setBusy(bool busy);
 
-    QLabel* m_lblStatus;
-    QLabel* m_lblPercent;
-    QProgressBar* m_progressBar;
+    void onScanProgress(int percent, size_t found);
 
-    QLineEdit* m_leProcess;
-    QLabel* m_lblPid;
+    // helpers
+    core::ValueType currentValueType() const;
+    bool parseValueFromInput(core::ScanValue& out) const;
+    QString formatValue(const core::ScanResult& r, core::ValueType type) const;
+    QString typeToString(core::ValueType t) const;
 
-    QLabel* m_lblRegion;
+    QTableWidget* m_resultsTable = nullptr;
 
-    QLineEdit* m_leValue;
-    QComboBox* m_cbType;
+    QLabel* m_lblStatus = nullptr;
+    QLabel* m_lblPercent = nullptr;
+    QProgressBar* m_progressBar = nullptr;
 
-    QPushButton* m_btnFirstScan;
-    QPushButton* m_btnNextScan;
+    QComboBox* m_cbProcess = nullptr;
+    QLabel* m_lblPid = nullptr;
+
+    QLabel* m_lblRegion = nullptr;
+
+    QLineEdit* m_leValue = nullptr;
+    QComboBox* m_cbType = nullptr;
+
+    QPushButton* m_btnFirstScan = nullptr;
+    QPushButton* m_btnNextScan = nullptr;
+
+    std::unique_ptr<core::ScanFacade> m_facade;
+    core::ScanSession m_session;
+    bool m_hasFirstScan = false;
+
+    QMetaObject::Connection m_progressConn;
 };
 
 #endif

@@ -33,5 +33,7 @@ namespace core
         ScanEngine                          m_engine;
         ProgressCallback                    m_progress;
         uint32_t                            m_attachedPid = 0;
+
+        ScanSession m_session;
     };
 }

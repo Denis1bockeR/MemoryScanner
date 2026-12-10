@@ -18,7 +18,10 @@ set_target_properties(GUI PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/bin"
 )
 
-target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets)
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    Qt6::Core Qt6::Gui Qt6::Widgets
+    Scanner
+)
 
 if(WIN32)
     add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
